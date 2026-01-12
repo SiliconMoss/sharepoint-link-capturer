@@ -29,7 +29,14 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "sharepoint-capturer@local"
+      "id": "sharepoint-link-capturer@extensions.org",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ],
+        "optional": []
+      }
     }
   },
   "icons": {
