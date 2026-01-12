@@ -1,0 +1,68 @@
+name: Build and Package Extension
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Use Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '16.x'
+        
+    - name: Install dependencies
+      run: npm install
+      
+    - name: Build Extensions
+      run: npm run build
+      
+    - name: Upload Chrome Artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: chrome-extension
+        path: dist/sharepoint-capturer-chrome.zip
+        
+    - name: Upload Firefox Artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: firefox-extension
+        path: dist/sharepoint-capturer-firefox.xpi
+
+  publish-firefox:
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Use Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '16.x'
+          
+      - name: Install dependencies
+        run: npm install
+
+      - name: Prepare Firefox Build
+        run: |
+           # We need to rebuild or download artifact since this is a new job
+           npm run build 
+           
+      - name: Sign and Publish to AMO
+        # Only runs if secrets are set in repository settings
+        if: env.AMO_JWT_ISSUER != '' && env.AMO_JWT_SECRET != ''
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          npx web-ext sign --source-dir dist/firefox --channel listed --api-key $AMO_JWT_ISSUER --api-secret $AMO_JWT_SECRET

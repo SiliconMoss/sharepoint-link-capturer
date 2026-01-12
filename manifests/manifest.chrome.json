@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "SharePoint Link Capturer",
+  "version": "1.0",
+  "description": "Captures original SharePoint share links before 302 redirects.",
+  "permissions": [
+    "webRequest",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://*.sharepoint.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*.sharepoint.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "icons": {
+    "48": "icon.png"
+  }
+}
